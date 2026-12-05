@@ -1,4 +1,5 @@
 import "server-only";
+import { appendFile } from "node:fs/promises";
 import { logger } from "./logger";
 
 type Mail = { to: string; subject: string; text: string };
@@ -8,6 +9,8 @@ export async function sendMail(mail: Mail) {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
     logger.info("email_dev", { to: mail.to, subject: mail.subject, text: mail.text });
+    // End-to-end tests read emails (reset/verification links) from this file.
+    if (process.env.MAIL_OUTBOX) await appendFile(process.env.MAIL_OUTBOX, JSON.stringify(mail) + "\n");
     return;
   }
   const res = await fetch("https://api.resend.com/emails", {

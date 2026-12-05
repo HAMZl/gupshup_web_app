@@ -36,7 +36,7 @@ There are no private DMs. Every post and comment is public, which keeps conversa
 | Validation | zod |
 | Uploads | Local disk in development, [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) in production |
 | Email | [Resend](https://resend.com) (logged to the console in development) |
-| Tests / CI | Vitest + GitHub Actions |
+| Tests / CI | Vitest, Playwright, GitHub Actions |
 
 ### Architecture
 
@@ -48,40 +48,114 @@ src/
   lib/          server-side data access (db, auth, sessions, queries, rate limiting, storage, mail)
   proxy.ts      CSP nonce + security headers
 prisma/         schema, migrations, seed script
-tests/          unit tests
+tests/          unit tests (Vitest)
+e2e/            end-to-end tests (Playwright)
 ```
 
 All reads go through `lib/queries.ts`, and every mutation is a server action that checks the session again before writing. `lib/auth.ts` is the only code that reads the session cookie.
 
-## Getting started
+## Running locally
 
-Requirements: Node 22+ and Docker (for the local Postgres database).
+### 1. Install the prerequisites
+
+- **Node.js 22 or newer.** Check with `node -v`. You can install it from [nodejs.org](https://nodejs.org) or with `nvm install 22`.
+- **Docker Desktop.** It runs the local Postgres database. Install it from [docker.com](https://www.docker.com/products/docker-desktop/), then open it so the Docker engine is running. Check with `docker info`.
+- **Git.**
+
+### 2. Get the code and install dependencies
 
 ```bash
-npm install
+git clone git@github.com:HAMZl/gupshup_web_app.git
+cd gupshup_web_app
+npm install          # also generates the Prisma client
+```
+
+### 3. Configure environment variables
+
+```bash
 cp .env.example .env
-npm run db:up        # start Postgres on localhost:5433
-npm run db:migrate   # apply migrations
+```
+
+The defaults work as they are for local development. `DATABASE_URL` already points at the Docker database, and email and uploads fall back to local versions.
+
+### 4. Start the database
+
+```bash
+npm run db:up        # Postgres 17 in Docker on localhost:5433
+```
+
+### 5. Create the tables and load demo data
+
+```bash
+npm run db:migrate   # apply all migrations
 npm run db:seed      # demo users and posts
+```
+
+### 6. Start the app
+
+```bash
 npm run dev
 ```
 
-Open http://localhost:3000. The seed creates these demo accounts, all with the password `gupshup123`:
+Open http://localhost:3000 and sign in with any of the demo accounts, all using the password `gupshup123`:
 
 | Username | Role |
 | --- | --- |
 | `admin` | Admin (can open `/admin`) |
 | `ayesha`, `kwame`, `mei`, `diego` | Regular users |
 
-In development, verification and password-reset emails are printed to the server console.
+Some notes for local development:
 
-To make any account an admin:
+- Verification and password-reset emails are printed to the terminal that runs `npm run dev`. Copy the link from there.
+- Uploaded images are saved to `./uploads`, which git ignores.
+- To make any account an admin: `npm run make-admin -- <username>`.
+
+### Running a production build locally
 
 ```bash
-npm run make-admin -- <username>
+npm run build
+npm start            # http://localhost:3000
 ```
 
-### Scripts
+### Stopping and resetting
+
+```bash
+docker compose stop          # stop the database (data is kept)
+docker compose down -v       # remove the database and all its data
+npx prisma migrate reset     # wipe and re-create the tables, then re-seed
+```
+
+## Testing
+
+### Unit tests
+
+```bash
+npm test             # Vitest: validation, password hashing, tokens, image checks, formatting
+```
+
+### End-to-end tests
+
+The [Playwright](https://playwright.dev) suite in `e2e/` builds the app, starts it on port 3100 and tests every major flow in a real browser. It covers sign-up, sign-in, password change and reset, email verification, posts, image uploads, likes, comments, editing, follows, notifications, reporting, moderation, banning, dark mode, security headers and the mobile layout.
+
+One-time setup:
+
+```bash
+npx playwright install chromium
+```
+
+Then, with the database running and seeded (steps 4 and 5 above):
+
+```bash
+npm run test:e2e     # headless run
+npm run test:e2e:ui  # interactive UI mode, good for debugging
+npx playwright show-report   # open the HTML report from the last run
+```
+
+Each test creates its own users, so you can run the suite repeatedly against the same database. In test mode, emails are written to `e2e/.outbox.jsonl` so the tests can follow reset and verification links.
+
+CI runs lint, typecheck, unit tests, migrations, the build and the end-to-end suite on every pull request.
+
+## Scripts
 
 | Command | What it does |
 | --- | --- |
@@ -90,11 +164,12 @@ npm run make-admin -- <username>
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Generate route types + `tsc` |
 | `npm test` | Unit tests (Vitest) |
+| `npm run test:e2e` | End-to-end tests (Playwright) |
 | `npm run db:migrate` | Create/apply migrations in development |
 | `npm run db:deploy` | Apply migrations in production |
 | `npm run db:studio` | Browse the database in Prisma Studio |
 
-### Environment variables
+## Environment variables
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
