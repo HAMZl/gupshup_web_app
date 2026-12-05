@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+/* Class-based dark mode, toggled by the theme script/ThemeToggle. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface-2: #f0f0ed;
+  --border: #e2e2dd;
+  --fg: #1a1a18;
+  --muted: #5c5c57; /* 6.5:1 on --surface */
+  --brand: #c2410c; /* 5.2:1 on white */
+  --brand-fg: #ffffff;
+  --brand-soft: #fff1e8;
+  --danger: #b91c1c;
+  --like: #db2777;
+}
+
+.dark {
+  --bg: #121211;
+  --surface: #1b1b19;
+  --surface-2: #262623;
+  --border: #33332f;
+  --fg: #ededea;
+  --muted: #a5a59e; /* 7:1 on --surface */
+  --brand: #fb923c;
+  --brand-fg: #1a1a18;
+  --brand-soft: #2c1d12;
+  --danger: #f87171;
+  --like: #f472b6;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-fg: var(--brand-fg);
+  --color-brand-soft: var(--brand-soft);
+  --color-danger: var(--danger);
+  --color-like: var(--like);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* Clear, consistent keyboard focus everywhere. */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-border bg-surface;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-brand text-brand-fg hover:opacity-90;
+  }
+  .btn-secondary {
+    @apply border border-border bg-surface text-fg hover:bg-surface-2;
+  }
+  .btn-danger {
+    @apply bg-danger text-white hover:opacity-90;
+  }
+  .input {
+    @apply w-full rounded-xl border border-border bg-surface px-3 py-2 text-fg placeholder:text-muted focus:border-brand focus:outline-none;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium;
+  }
+  .field-error {
+    @apply mt-1 text-sm text-danger;
+  }
+  .icon-btn {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-fg;
+  }
+}
