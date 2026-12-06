@@ -16,8 +16,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   return (
     <div className="space-y-4">
       <h1 className="sr-only">Home feed</h1>
-      {!user.emailVerified && <VerifyBanner />}
-      <PostComposer user={user} />
+      {user.emailVerified ? (
+        <PostComposer user={user} />
+      ) : (
+        <VerifyBanner text="Verify your email to start posting, commenting, liking and following. Check your inbox for the link we sent." />
+      )}
       <nav aria-label="Feed" className="flex gap-1 rounded-full border border-border bg-surface p-1">
         {(["everyone", "following"] as const).map((t) => (
           <Link
@@ -35,7 +38,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <Feed
         initial={initial}
         query={{ tab }}
-        isAdmin={user.role === "ADMIN"}
         emptyMessage={
           tab === "following"
             ? "Posts from people you follow show up here. Find someone interesting and follow them!"

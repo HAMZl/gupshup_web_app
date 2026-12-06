@@ -3,6 +3,7 @@
 import { useOptimistic, useState, useTransition } from "react";
 import { compactNumber } from "@/lib/format";
 import { HeartIcon } from "./icons";
+import { useViewer } from "./ViewerProvider";
 
 /** Optimistic like toggle: the UI updates instantly, then reconciles with the server's count. */
 export function LikeButton({
@@ -19,8 +20,10 @@ export function LikeButton({
   const [state, setState] = useState({ liked, count });
   const [optimistic, setOptimistic] = useOptimistic(state);
   const [, startTransition] = useTransition();
+  const { requireVerified } = useViewer();
 
   function toggle() {
+    if (!requireVerified(`like ${noun}s`)) return;
     const next = !optimistic.liked;
     startTransition(async () => {
       setOptimistic({ liked: next, count: optimistic.count + (next ? 1 : -1) });

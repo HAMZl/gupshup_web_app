@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { requireUserAction } from "@/lib/auth";
+import { requireUserAction, requireVerifiedAction } from "@/lib/auth";
 import { notify, unnotify } from "@/lib/notify";
 import { Prisma } from "@/generated/prisma/client";
 
@@ -14,7 +14,7 @@ function isUniqueViolation(e: unknown) {
 
 /** Set (not toggle) the like state, so retries and double clicks are idempotent. */
 export async function setPostLike(postId: string, like: boolean): Promise<LikeResult> {
-  const user = await requireUserAction();
+  const user = await requireVerifiedAction("like posts");
   const post = await db.post.findUniqueOrThrow({ where: { id: postId }, select: { authorId: true } });
   const n = { type: "POST_LIKE" as const, recipientId: post.authorId, actorId: user.id, postId };
   if (like) {
@@ -33,7 +33,7 @@ export async function setPostLike(postId: string, like: boolean): Promise<LikeRe
 }
 
 export async function setCommentLike(commentId: string, like: boolean): Promise<LikeResult> {
-  const user = await requireUserAction();
+  const user = await requireVerifiedAction("like comments");
   const comment = await db.comment.findUniqueOrThrow({
     where: { id: commentId },
     select: { authorId: true, postId: true },
@@ -61,7 +61,7 @@ export async function setCommentLike(commentId: string, like: boolean): Promise<
 }
 
 export async function setFollow(targetId: string, follow: boolean): Promise<{ following: boolean; followers: number }> {
-  const user = await requireUserAction();
+  const user = await requireVerifiedAction("follow people");
   if (targetId === user.id) throw new Error("You can't follow yourself");
   const target = await db.user.findUniqueOrThrow({ where: { id: targetId }, select: { username: true } });
   const n = { type: "FOLLOW" as const, recipientId: targetId, actorId: user.id };

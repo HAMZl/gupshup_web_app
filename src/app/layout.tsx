@@ -3,6 +3,7 @@ import { Fraunces, Geist, Noto_Nastaliq_Urdu } from "next/font/google";
 import { headers } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
 import { Nav } from "@/components/Nav";
+import { ViewerProvider } from "@/components/ViewerProvider";
 import { themeScript } from "@/components/ThemeToggle";
 import "./globals.css";
 
@@ -37,10 +38,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <Nav user={user} />
-        <main id="main" className="mx-auto w-full max-w-2xl px-4 pb-24 pt-6 sm:pb-10">
-          {children}
-        </main>
+        <ViewerProvider
+          viewer={user && { id: user.id, username: user.username, role: user.role, verified: user.emailVerified }}
+        >
+          <Nav user={user} />
+          <main id="main" className="mx-auto w-full max-w-2xl px-4 pb-24 pt-6 sm:pb-10">
+            {children}
+          </main>
+        </ViewerProvider>
       </body>
     </html>
   );
