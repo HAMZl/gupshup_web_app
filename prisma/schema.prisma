@@ -9,6 +9,7 @@ datasource db {
 
 enum Role {
   USER
+  MODERATOR
   ADMIN
 }
 
@@ -23,7 +24,12 @@ model User {
   role          Role      @default(USER)
   emailVerified DateTime?
   bannedAt      DateTime?
+  bannedReason  String?
+  bannedById    String?
   createdAt     DateTime  @default(now())
+
+  bannedBy      User?     @relation("BannedBy", fields: [bannedById], references: [id], onDelete: SetNull)
+  bansIssued    User[]    @relation("BannedBy")
 
   sessions      Session[]
   tokens        AuthToken[]

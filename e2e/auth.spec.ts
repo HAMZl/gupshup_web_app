@@ -41,7 +41,8 @@ test("register: validation, duplicate username, success", async ({ page }) => {
   await page.getByLabel("Repeat password").fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL("/");
-  await expect(page.getByText("Please verify your email address")).toBeVisible();
+  // New accounts must verify before posting.
+  await expect(page.getByText("Verify your email to start posting")).toBeVisible();
 });
 
 test("sign in rejects a wrong password and keeps the identifier", async ({ page }) => {

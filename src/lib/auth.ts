@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { validateSession } from "./session";
+import { isStaff, type Role } from "./permissions";
 
 export type CurrentUser = {
   id: string;
@@ -10,7 +11,7 @@ export type CurrentUser = {
   displayName: string | null;
   avatarUrl: string | null;
   bio: string | null;
-  role: "USER" | "ADMIN";
+  role: Role;
   emailVerified: boolean;
 };
 
@@ -46,8 +47,28 @@ export async function requireUserAction() {
   return user;
 }
 
-export async function requireAdmin() {
+/** For staff pages (moderators and admins). */
+export async function requireStaff() {
   const user = await requireUser();
-  if (user.role !== "ADMIN") redirect("/");
+  if (!isStaff(user.role)) redirect("/");
+  return user;
+}
+
+export async function requireStaffAction() {
+  const user = await requireUserAction();
+  if (!isStaff(user.role)) throw new Error("Moderators only");
+  return user;
+}
+
+export class VerificationRequiredError extends Error {
+  constructor(action: string) {
+    super(`Verify your email address to ${action}.`);
+  }
+}
+
+/** Posting, commenting, liking and following need a verified email; browsing and reporting don't. */
+export async function requireVerifiedAction(action: string) {
+  const user = await requireUserAction();
+  if (!user.emailVerified) throw new VerificationRequiredError(action);
   return user;
 }

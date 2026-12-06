@@ -8,12 +8,10 @@ import { PostCard } from "./PostCard";
 export function Feed({
   initial,
   query,
-  isAdmin,
   emptyMessage,
 }: {
   initial: FeedPage;
   query: Record<string, string>;
-  isAdmin: boolean;
   emptyMessage: string;
 }) {
   const [posts, setPosts] = useState<PostView[]>(initial.posts);
@@ -70,7 +68,6 @@ export function Feed({
         <PostCard
           key={post.id}
           post={post}
-          isAdmin={isAdmin}
           onDeleted={(id) => setPosts((p) => p.filter((x) => x.id !== id))}
         />
       ))}

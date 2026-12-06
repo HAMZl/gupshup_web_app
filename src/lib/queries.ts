@@ -96,6 +96,7 @@ export async function getProfile(viewerId: string, username: string) {
     select: {
       ...authorSelect,
       bio: true,
+      role: true,
       createdAt: true,
       bannedAt: true,
       _count: { select: { posts: true, followers: true, following: true } },
@@ -109,6 +110,7 @@ export async function getProfile(viewerId: string, username: string) {
     displayName: user.displayName,
     avatarUrl: user.avatarUrl,
     bio: user.bio,
+    role: user.role,
     createdAt: user.createdAt,
     postCount: user._count.posts,
     followerCount: user._count.followers,
@@ -120,4 +122,8 @@ export async function getProfile(viewerId: string, username: string) {
 
 export function unreadNotificationCount(userId: string) {
   return db.notification.count({ where: { recipientId: userId, read: false } });
+}
+
+export function openReportCount() {
+  return db.report.count({ where: { status: "OPEN" } });
 }

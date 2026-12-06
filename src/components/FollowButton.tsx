@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { setFollow } from "@/actions/social";
+import { useViewer } from "./ViewerProvider";
 
 export function FollowButton({
   userId,
@@ -16,6 +17,7 @@ export function FollowButton({
 }) {
   const [following, setFollowing] = useState(initial);
   const [pending, startTransition] = useTransition();
+  const { requireVerified } = useViewer();
   return (
     <button
       type="button"
@@ -24,6 +26,7 @@ export function FollowButton({
       aria-label={`${following ? "Unfollow" : "Follow"} @${username}`}
       className={`btn ${following ? "btn-secondary" : "btn-primary"}`}
       onClick={() =>
+        requireVerified("follow people") &&
         startTransition(async () => {
           const res = await setFollow(userId, !following);
           setFollowing(res.following);

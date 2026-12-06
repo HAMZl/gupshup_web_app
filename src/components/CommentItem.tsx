@@ -13,8 +13,10 @@ import { Menu, type MenuItem } from "./Menu";
 import { ConfirmModal } from "./Modal";
 import { RelativeTime } from "./RelativeTime";
 import { ReportModal } from "./ReportModal";
+import { useViewer } from "./ViewerProvider";
 
-export function CommentItem({ comment, isAdmin }: { comment: CommentView; isAdmin: boolean }) {
+export function CommentItem({ comment }: { comment: CommentView }) {
+  const { canModerate } = useViewer();
   const [content, setContent] = useState(comment.content);
   const [edited, setEdited] = useState(comment.editedAt);
   const [editing, setEditing] = useState(false);
@@ -26,7 +28,7 @@ export function CommentItem({ comment, isAdmin }: { comment: CommentView; isAdmi
 
   const items: MenuItem[] = [];
   if (comment.isMine) items.push({ label: "Edit", onSelect: () => setEditing(true) });
-  if (comment.isMine || isAdmin) items.push({ label: "Delete", onSelect: () => setConfirming(true), danger: true });
+  if (comment.isMine || canModerate) items.push({ label: "Delete", onSelect: () => setConfirming(true), danger: true });
   if (!comment.isMine) items.push({ label: "Report", onSelect: () => setReporting(true), danger: true });
   const name = displayName(comment.author);
 

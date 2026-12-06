@@ -17,12 +17,14 @@ export function uniqueName(prefix = "e2e") {
 }
 
 /** Create a user directly in the database, so tests don't depend on each other or hit sign-up rate limits. */
-export async function createUser(opts: { verified?: boolean; displayName?: string } = {}) {
+export async function createUser(
+  opts: { verified?: boolean; displayName?: string; role?: "USER" | "MODERATOR" | "ADMIN" } = {},
+) {
   const username = uniqueName();
   const id = `e2e_${randomBytes(8).toString("hex")}`;
   await db.query(
-    `INSERT INTO "User" (id, username, email, "passwordHash", "displayName", "emailVerified")
-     VALUES ($1, $2, $3, $4, $5, $6)`,
+    `INSERT INTO "User" (id, username, email, "passwordHash", "displayName", "emailVerified", role)
+     VALUES ($1, $2, $3, $4, $5, $6, $7::"Role")`,
     [
       id,
       username,
@@ -30,6 +32,7 @@ export async function createUser(opts: { verified?: boolean; displayName?: strin
       await hash(PASSWORD),
       opts.displayName ?? username,
       opts.verified === false ? null : new Date(),
+      opts.role ?? "USER",
     ],
   );
   return { id, username, email: `${username}@example.com`, password: PASSWORD };
