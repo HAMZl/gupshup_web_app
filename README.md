@@ -9,7 +9,8 @@ There are no private DMs. Every post and comment is public, which keeps conversa
 ## Features
 
 - **Accounts:** register, sign in and sign out. Passwords are hashed with argon2id, and sessions are stored in the database behind httpOnly cookies.
-- **Account recovery:** email verification and password reset. Both use single-use, expiring links, and the database stores only a hash of each token.
+- **Verified accounts:** new members confirm their email before they can post, comment, like or follow. Until then they can browse and report content, and are prompted to verify, with a resend button.
+- **Account recovery:** password reset by email. Verification and reset links are single-use and expire, and the database stores only a hash of each token.
 - **Posts:** up to 500 characters, with a live character counter and an optional image (JPEG, PNG, GIF or WebP, up to 4 MB) with alt text.
 - **Feed:** "Everyone" and "Following" tabs, with cursor-based infinite scroll.
 - **Comments:** up to 300 characters on any post.
@@ -17,7 +18,9 @@ There are no private DMs. Every post and comment is public, which keeps conversa
 - **Editing:** authors can edit or delete their own posts and comments. Edited items are labelled.
 - **Profiles:** avatar, display name, bio, post list, and follower and following counts.
 - **Follows** and **notifications** for likes, comments and new followers, with an unread badge in the nav.
-- **Moderation:** anyone can report a post, comment or user. Admins work through a queue where they can dismiss a report, remove the content or ban the user. Banned users are signed out everywhere.
+- **Moderation:** anyone can report a post, comment or user. Moderators and admins work through a queue on the moderation page, with an open-reports badge in the nav. From there they can dismiss a report, remove the content or ban the user. Every ban needs a reason, which the banned user sees when they try to sign in. Banned users are signed out everywhere and can be unbanned.
+- **Roles:** members, moderators and admins. Moderators can ban members, and admins can also ban moderators. Admins appoint and remove moderators from the moderation page. Nobody can ban an admin, and admins can't change their own role.
+- **Image viewer:** tap any post image to see it full size, with its alt text and a link to the original.
 - **Rate limiting:** applies to sign-in, registration, password reset, posting, commenting and reporting. Limits are stored in Postgres, so they hold across server instances.
 - **Security:** per-request CSP nonces, security headers, server actions protected against cross-site request forgery (CSRF), zod validation on every input, and uploads checked by their file contents rather than their extension.
 - **Accessibility:** semantic landmarks, labelled controls, a skip link, keyboard-friendly menus and dialogs, live regions for counters, WCAG AA contrast and support for reduced motion.
@@ -101,14 +104,16 @@ Open http://localhost:3000 and sign in with any of the demo accounts, all using 
 
 | Username | Role |
 | --- | --- |
-| `admin` | Admin (can open `/admin`) |
-| `ayesha`, `kwame`, `mei`, `diego` | Regular users |
+| `admin` | Admin: moderation page, manages the team |
+| `kwame` | Moderator: reviews reports, removes content, bans members |
+| `ayesha`, `mei`, `diego` | Regular members |
 
 Some notes for local development:
 
 - Verification and password-reset emails are printed to the terminal that runs `npm run dev`. Copy the link from there.
 - Uploaded images are saved to `./uploads`, which git ignores.
-- To make any account an admin: `npm run make-admin -- <username>`.
+- Demo accounts are already verified. New accounts must open the verification link (printed in the terminal) before they can post.
+- To change a role from the terminal: `npm run set-role -- <username> [admin|moderator|user]`. After that, admins can manage roles from the moderation page.
 
 ### Running a production build locally
 
@@ -135,7 +140,7 @@ npm test             # Vitest: validation, password hashing, tokens, image check
 
 ### End-to-end tests
 
-The [Playwright](https://playwright.dev) suite in `e2e/` builds the app, starts it on port 3100 and tests every major flow in a real browser. It covers sign-up, sign-in, password change and reset, email verification, posts, image uploads, likes, comments, editing, follows, notifications, reporting, moderation, banning, dark mode, security headers and the mobile layout.
+The [Playwright](https://playwright.dev) suite in `e2e/` builds the app, starts it on port 3100 and tests every major flow in a real browser. It covers sign-up, sign-in, password change and reset, email verification and the verified-only actions, posts, image uploads and the image viewer, likes, comments, editing, follows, notifications, reporting, moderation roles, banning with reasons, team management, dark mode, security headers and the mobile layout.
 
 One-time setup:
 
@@ -168,6 +173,7 @@ CI runs lint, typecheck, unit tests, migrations, the build and the end-to-end su
 | `npm run db:migrate` | Create/apply migrations in development |
 | `npm run db:deploy` | Apply migrations in production |
 | `npm run db:studio` | Browse the database in Prisma Studio |
+| `npm run set-role -- <user> <role>` | Make a user an admin, moderator or regular member |
 
 ## Environment variables
 
@@ -184,7 +190,7 @@ CI runs lint, typecheck, unit tests, migrations, the build and the end-to-end su
 2. Import the repo into [Vercel](https://vercel.com). Add a **Blob** store under the project's Storage tab. This sets `BLOB_READ_WRITE_TOKEN` for you.
 3. Set `DATABASE_URL`, `APP_URL` (for example `https://gupshup.vercel.app`), `RESEND_API_KEY` and `EMAIL_FROM` in the project's environment variables.
 4. Set the build command to `npx prisma migrate deploy && npm run build`, so migrations run on every deploy.
-5. Deploy, register your account, then make it an admin by running `npm run make-admin -- <username>` locally with `DATABASE_URL` pointing at production.
+5. Deploy, register your account, then make it an admin by running `npm run set-role -- <username> admin` locally with `DATABASE_URL` pointing at production.
 
 To self-host instead, use any Node host with Postgres. Without `BLOB_READ_WRITE_TOKEN`, uploads are written to `./uploads`, so that folder needs to be on a persistent disk.
 

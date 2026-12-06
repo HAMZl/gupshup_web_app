@@ -15,9 +15,9 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "make-admin": "tsx scripts/make-admin.ts",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "set-role": "tsx scripts/set-role.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

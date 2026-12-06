@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { signOut } from "@/actions/auth";
-import { unreadNotificationCount } from "@/lib/queries";
+import { openReportCount, unreadNotificationCount } from "@/lib/queries";
+import { isStaff } from "@/lib/permissions";
 import type { CurrentUser } from "@/lib/auth";
 import { Avatar } from "./Avatar";
 import { Logo } from "./Logo";
@@ -9,8 +10,21 @@ import { NavLink } from "./NavLink";
 import { ThemeToggle } from "./ThemeToggle";
 
 export async function Nav({ user }: { user: CurrentUser | null }) {
-  const unread = user ? await unreadNotificationCount(user.id) : 0;
+  const staff = !!user && isStaff(user.role);
+  const [unread, reports] = await Promise.all([
+    user ? unreadNotificationCount(user.id) : 0,
+    staff ? openReportCount() : 0,
+  ]);
   const badge = unread > 99 ? "99+" : String(unread);
+  const reportBadge = reports > 99 ? "99+" : String(reports);
+  const moderationLink = staff && (
+    <NavLink
+      href="/admin"
+      label={reports ? `Moderation, ${reportBadge} open reports` : "Moderation"}
+      icon={<ShieldIcon />}
+      badge={reports ? reportBadge : undefined}
+    />
+  );
 
   return (
     <>
@@ -30,7 +44,7 @@ export async function Nav({ user }: { user: CurrentUser | null }) {
                 />
                 <NavLink href={`/u/${user.username}`} label="Profile" icon={<UserIcon />} />
                 <NavLink href="/settings" label="Settings" icon={<SettingsIcon />} />
-                {user.role === "ADMIN" && <NavLink href="/admin" label="Moderation" icon={<ShieldIcon />} />}
+                {moderationLink}
               </div>
               <ThemeToggle />
               <form action={signOut}>
@@ -71,7 +85,7 @@ export async function Nav({ user }: { user: CurrentUser | null }) {
           />
           <NavLink href={`/u/${user.username}`} label="Profile" icon={<UserIcon />} />
           <NavLink href="/settings" label="Settings" icon={<SettingsIcon />} />
-          {user.role === "ADMIN" && <NavLink href="/admin" label="Moderation" icon={<ShieldIcon />} />}
+          {moderationLink}
         </nav>
       )}
     </>

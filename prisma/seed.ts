@@ -10,7 +10,7 @@ const PASSWORD = process.env.SEED_PASSWORD ?? "gupshup123";
 const USERS = [
   { username: "admin", displayName: "GupShup Team", bio: "Keeping the gupshup friendly.", role: "ADMIN" as const },
   { username: "ayesha", displayName: "Ayesha", bio: "Chai over coffee, always ☕" },
-  { username: "kwame", displayName: "Kwame", bio: "Jollof diplomat. Meme curator." },
+  { username: "kwame", displayName: "Kwame", bio: "Jollof diplomat. Community moderator.", role: "MODERATOR" as const },
   { username: "mei", displayName: "Mei", bio: "Dumplings, design and bad puns." },
   { username: "diego", displayName: "Diego", bio: "Football on Sundays, tacos every day." },
 ];
@@ -30,7 +30,7 @@ async function main() {
   for (const u of USERS) {
     const user = await db.user.upsert({
       where: { username: u.username },
-      update: {},
+      update: { role: u.role ?? "USER" },
       create: { ...u, email: `${u.username}@example.com`, passwordHash, emailVerified: new Date() },
     });
     users.set(u.username, user.id);

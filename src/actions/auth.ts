@@ -96,7 +96,8 @@ export async function signIn(_: ActionState, formData: FormData): Promise<Action
   }
   if (user.bannedAt) {
     logger.warn("signin_banned", { userId: user.id });
-    return { error: "This account has been suspended for breaking the community guidelines", values };
+    const why = user.bannedReason ? ` Reason: ${user.bannedReason}` : "";
+    return { error: `This account has been suspended for breaking the community guidelines.${why}`, values };
   }
   await createSession(user.id);
   logger.info("signin", { userId: user.id });
