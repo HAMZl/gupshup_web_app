@@ -9,7 +9,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/signin">)
   const next = typeof sp.next === "string" ? sp.next : undefined;
   const notice = sp.reset ? "Password updated. Sign in with your new password." : undefined;
   return (
-    <AuthCard title="Welcome back" subtitle="Sign in to join the gupshup.">
+    <AuthCard title="Welcome back" subtitle="Sign in to join the gupshup." urdu="خوش آمدید">
       <SignInForm next={next} notice={notice} />
     </AuthCard>
   );

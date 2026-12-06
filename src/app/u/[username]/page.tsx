@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { getFeed, getProfile } from "@/lib/queries";
-import { Avatar, displayName } from "@/components/Avatar";
+import { ArchAvatar, displayName } from "@/components/Avatar";
 import { Feed } from "@/components/Feed";
 import { FollowCounts, ProfileActions } from "@/components/ProfileActions";
 
@@ -22,36 +22,41 @@ export default async function ProfilePage({ params }: PageProps<"/u/[username]">
 
   return (
     <div className="space-y-4">
-      <section className="card p-5" aria-labelledby="profile-name">
-        <div className="flex items-start justify-between gap-4">
-          <Avatar user={profile} size="lg" />
-          {profile.isMe ? (
-            <Link href="/settings" className="btn btn-secondary">
-              Edit profile
-            </Link>
-          ) : null}
+      <section className="card overflow-hidden" aria-labelledby="profile-name">
+        <div className="relative h-24 bg-brand-soft" aria-hidden="true">
+          <div className="jaali-band absolute inset-0 opacity-25" />
         </div>
-        <h1 id="profile-name" className="mt-3 text-2xl font-bold">
-          {displayName(profile)}
-        </h1>
-        <p className="text-muted">@{profile.username}</p>
-        {profile.bio && <p className="mt-3 whitespace-pre-wrap">{profile.bio}</p>}
-        <p className="mt-2 text-sm text-muted">
-          Joined {joined} · {profile.postCount} post{profile.postCount === 1 ? "" : "s"}
-        </p>
-        {profile.isMe ? (
-          <FollowCounts followers={profile.followerCount} following={profile.followingCount} />
-        ) : (
-          <div className="mt-4">
-            <ProfileActions
-              userId={profile.id}
-              username={profile.username}
-              following={profile.followedByMe}
-              followerCount={profile.followerCount}
-              followingCount={profile.followingCount}
-            />
+        <div className="px-5 pb-5">
+          <div className="-mt-14 flex items-end justify-between gap-4">
+            <ArchAvatar user={profile} />
+            {profile.isMe ? (
+              <Link href="/settings" className="btn btn-secondary">
+                Edit profile
+              </Link>
+            ) : null}
           </div>
-        )}
+          <h1 id="profile-name" className="mt-3 text-2xl font-bold">
+            {displayName(profile)}
+          </h1>
+          <p className="text-muted">@{profile.username}</p>
+          {profile.bio && <p className="mt-3 whitespace-pre-wrap">{profile.bio}</p>}
+          <p className="mt-2 text-sm text-muted">
+            Joined {joined} · {profile.postCount} post{profile.postCount === 1 ? "" : "s"}
+          </p>
+          {profile.isMe ? (
+            <FollowCounts followers={profile.followerCount} following={profile.followingCount} />
+          ) : (
+            <div className="mt-4">
+              <ProfileActions
+                userId={profile.id}
+                username={profile.username}
+                following={profile.followedByMe}
+                followerCount={profile.followerCount}
+                followingCount={profile.followingCount}
+              />
+            </div>
+          )}
+        </div>
       </section>
       <Feed
         initial={initial}

@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Fraunces, Geist, Noto_Nastaliq_Urdu } from "next/font/google";
 import { headers } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
 import { Nav } from "@/components/Nav";
@@ -7,17 +7,26 @@ import { themeScript } from "@/components/ThemeToggle";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["SOFT"] });
+const nastaliq = Noto_Nastaliq_Urdu({ variable: "--font-nastaliq", subsets: ["arabic"], weight: ["400", "700"] });
 
 export const metadata: Metadata = {
-  title: { default: "GupShup", template: "%s · GupShup" },
-  description: "A friendly, open social space to share posts, memes and culture.",
+  title: { default: "GupShup · گپ شپ", template: "%s · GupShup" },
+  description: "A friendly, open social space to share posts, photos and culture.",
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f2e8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c1310" },
+  ],
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const user = await getCurrentUser();
   return (
-    <html lang="en" className={`${geistSans.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${geistSans.variable} ${fraunces.variable} ${nastaliq.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

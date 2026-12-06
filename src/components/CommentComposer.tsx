@@ -33,7 +33,7 @@ export function CommentComposer({ postId, user }: { postId: string; user: Curren
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={2}
-            placeholder="Add to the gupshup…"
+            placeholder="Apni raye dein: add to the gupshup…"
             className="input resize-none"
             aria-describedby="comment-count comment-content-error"
             aria-invalid={over || undefined}

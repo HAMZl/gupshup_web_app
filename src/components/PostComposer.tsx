@@ -77,7 +77,7 @@ export function PostComposer({ user }: { user: CurrentUserLite }) {
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={3}
-            placeholder="What's the gupshup today?"
+            placeholder="Kya chal raha hai? Share some gupshup…"
             className="input resize-none border-0 bg-transparent px-0 text-lg focus:ring-0"
             aria-describedby="post-count post-content-error"
             aria-invalid={over || undefined}

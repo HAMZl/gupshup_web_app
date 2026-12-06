@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { changePassword } from "@/actions/auth";
 import { updateProfile } from "@/actions/profile";
-import { BIO_MAX, DISPLAY_NAME_MAX } from "@/lib/limits";
+import { BIO_MAX, DISPLAY_NAME_MAX, IMAGE_MAX_BYTES } from "@/lib/limits";
 import type { ActionState, CurrentUserLite } from "@/lib/client-types";
 import { Avatar } from "../Avatar";
 import { CharCount } from "../CharCount";
@@ -14,6 +14,7 @@ export function ProfileForm({ user }: { user: CurrentUserLite & { bio: string | 
   const [state, action, pending] = useActionState<ActionState, FormData>(updateProfile, {});
   const [bio, setBio] = useState(user.bio ?? "");
   const [preview, setPreview] = useState<string | null>(null);
+  const [avatarError, setAvatarError] = useState<string>();
   const e = state.fieldErrors ?? {};
 
   return (
@@ -38,6 +39,14 @@ export function ProfileForm({ user }: { user: CurrentUserLite & { bio: string | 
             aria-describedby="avatar-error"
             onChange={(ev) => {
               const f = ev.target.files?.[0];
+              setAvatarError(undefined);
+              // Check size before uploading: oversized files are rejected by the server outright.
+              if (f && f.size > IMAGE_MAX_BYTES) {
+                setAvatarError("Images must be 4 MB or smaller");
+                ev.target.value = "";
+                setPreview(null);
+                return;
+              }
               setPreview(f ? URL.createObjectURL(f) : null);
             }}
           />
@@ -46,7 +55,7 @@ export function ProfileForm({ user }: { user: CurrentUserLite & { bio: string | 
               <input type="checkbox" name="removeAvatar" /> Remove current picture
             </label>
           )}
-          <FieldError id="avatar-error" errors={e.avatar} />
+          <FieldError id="avatar-error" errors={avatarError ? [avatarError] : e.avatar} />
         </div>
       </div>
       <Field

@@ -3,6 +3,7 @@ import { signOut } from "@/actions/auth";
 import { unreadNotificationCount } from "@/lib/queries";
 import type { CurrentUser } from "@/lib/auth";
 import { Avatar } from "./Avatar";
+import { Logo } from "./Logo";
 import { BellIcon, HomeIcon, LogOutIcon, SettingsIcon, ShieldIcon, UserIcon } from "./icons";
 import { NavLink } from "./NavLink";
 import { ThemeToggle } from "./ThemeToggle";
@@ -15,9 +16,7 @@ export async function Nav({ user }: { user: CurrentUser | null }) {
     <>
       <header className="sticky top-0 z-30 border-b border-border bg-surface/85 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
-          <Link href="/" className="text-xl font-extrabold tracking-tight">
-            Gup<span className="text-brand">Shup</span>
-          </Link>
+          <Logo />
           {user ? (
             <nav aria-label="Main" className="flex items-center gap-1">
               {/* On small screens these move to the bottom bar. */}
@@ -55,6 +54,7 @@ export async function Nav({ user }: { user: CurrentUser | null }) {
             </div>
           )}
         </div>
+        <div className="border-ornament" aria-hidden="true" />
       </header>
       {/* Outside <header>: its backdrop-filter would otherwise trap position: fixed. */}
       {user && (

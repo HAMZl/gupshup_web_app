@@ -4,31 +4,39 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f7f7f5;
-  --surface: #ffffff;
-  --surface-2: #f0f0ed;
-  --border: #e2e2dd;
-  --fg: #1a1a18;
-  --muted: #5c5c57; /* 6.5:1 on --surface */
-  --brand: #c2410c; /* 5.2:1 on white */
-  --brand-fg: #ffffff;
-  --brand-soft: #fff1e8;
-  --danger: #b91c1c;
-  --like: #db2777;
+  /* Chai-cream paper, ink, Pakistani green and a touch of gold. */
+  --bg: #f7f2e8;
+  --surface: #fffcf5;
+  --surface-2: #f0e9db;
+  --border: #e3d9c6;
+  --fg: #1f1b13;
+  --muted: #5e5646; /* 6.9:1 on --surface */
+  --brand: #0b5d3b; /* 7.4:1 on --surface */
+  --brand-fg: #fffcf5;
+  --brand-soft: #e5efe6;
+  --accent: #b5862f; /* gold: ornament only, never body text */
+  --danger: #b42318;
+  --like: #9e1f3c; /* henna maroon */
+  --pattern: #0b5d3b;
+  --pattern-opacity: 0.05;
 }
 
 .dark {
-  --bg: #121211;
-  --surface: #1b1b19;
-  --surface-2: #262623;
-  --border: #33332f;
-  --fg: #ededea;
-  --muted: #a5a59e; /* 7:1 on --surface */
-  --brand: #fb923c;
-  --brand-fg: #1a1a18;
-  --brand-soft: #2c1d12;
+  /* A night-time courtyard: deep green-black, ivory text, mint and gold. */
+  --bg: #0c1310;
+  --surface: #131c18;
+  --surface-2: #1b2621;
+  --border: #29362f;
+  --fg: #eee8da;
+  --muted: #a9b1a4; /* 7.6:1 on --surface */
+  --brand: #6cc596;
+  --brand-fg: #0c1310;
+  --brand-soft: #163023;
+  --accent: #d6a64c;
   --danger: #f87171;
-  --like: #f472b6;
+  --like: #f28aa0;
+  --pattern: #6cc596;
+  --pattern-opacity: 0.045;
   color-scheme: dark;
 }
 
@@ -42,14 +50,60 @@
   --color-brand: var(--brand);
   --color-brand-fg: var(--brand-fg);
   --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
   --color-danger: var(--danger);
   --color-like: var(--like);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-urdu: var(--font-nastaliq), "Noto Nastaliq Urdu", serif;
 }
 
 body {
   background: var(--bg);
   color: var(--fg);
+}
+
+/* A faint jaali (carved lattice screen) behind everything. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--pattern);
+  opacity: var(--pattern-opacity);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M9 9h14v14H9zM16 6l10 10-10 10L6 16zM16 0v6M32 16h-6M16 32v-6M0 16h6M0 0l9 9M32 0l-9 9M32 32l-9-9M0 32l9-9' fill='none' stroke='black' stroke-width='1'/%3E%3C/svg%3E");
+  mask-size: 40px 40px;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M9 9h14v14H9zM16 6l10 10-10 10L6 16zM16 0v6M32 16h-6M16 32v-6M0 16h6M0 0l9 9M32 0l-9 9M32 32l-9-9M0 32l9-9' fill='none' stroke='black' stroke-width='1'/%3E%3C/svg%3E");
+  -webkit-mask-size: 40px 40px;
+}
+
+.border-ornament {
+  height: 6px;
+  background-color: var(--accent);
+  opacity: 0.55;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='6'%3E%3Cpath d='M8 0l3 3-3 3-3-3z' fill='black'/%3E%3Ccircle cx='0' cy='3' r='0.9' fill='black'/%3E%3Ccircle cx='16' cy='3' r='0.9' fill='black'/%3E%3C/svg%3E");
+  mask-size: 16px 6px;
+  mask-repeat: repeat-x;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='6'%3E%3Cpath d='M8 0l3 3-3 3-3-3z' fill='black'/%3E%3Ccircle cx='0' cy='3' r='0.9' fill='black'/%3E%3Ccircle cx='16' cy='3' r='0.9' fill='black'/%3E%3C/svg%3E");
+  -webkit-mask-size: 16px 6px;
+  -webkit-mask-repeat: repeat-x;
+}
+
+/* Display serif for page headings. */
+main h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Lattice band, e.g. the top of a profile card. */
+.jaali-band {
+  background-color: var(--brand);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M9 9h14v14H9zM16 6l10 10-10 10L6 16zM16 0v6M32 16h-6M16 32v-6M0 16h6M0 0l9 9M32 0l-9 9M32 32l-9-9M0 32l9-9' fill='none' stroke='black' stroke-width='1'/%3E%3C/svg%3E");
+  mask-size: 28px 28px;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M9 9h14v14H9zM16 6l10 10-10 10L6 16zM16 0v6M32 16h-6M16 32v-6M0 16h6M0 0l9 9M32 0l-9 9M32 32l-9-9M0 32l9-9' fill='none' stroke='black' stroke-width='1'/%3E%3C/svg%3E");
+  -webkit-mask-size: 28px 28px;
 }
 
 /* Clear, consistent keyboard focus everywhere. */
