@@ -102,3 +102,8 @@ export const ArrowLeftIcon = (p: P) => (
     <path d="m12 19-7-7 7-7M19 12H5" />
   </Base>
 );
+export const ExpandIcon = (p: P) => (
+  <Base {...p}>
+    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+  </Base>
+);

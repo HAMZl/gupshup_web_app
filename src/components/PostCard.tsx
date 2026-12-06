@@ -15,19 +15,20 @@ import { ConfirmModal } from "./Modal";
 import { ReportModal } from "./ReportModal";
 import { RelativeTime } from "./RelativeTime";
 import { EditBox } from "./EditBox";
+import { ImageViewer } from "./ImageViewer";
+import { useViewer } from "./ViewerProvider";
 
 export function PostCard({
   post,
-  isAdmin,
   detail,
   onDeleted,
 }: {
   post: PostView;
-  isAdmin?: boolean;
   detail?: boolean;
   onDeleted?: (id: string) => void;
 }) {
   const router = useRouter();
+  const { canModerate } = useViewer();
   const [content, setContent] = useState(post.content);
   const [edited, setEdited] = useState(post.editedAt);
   const [editing, setEditing] = useState(false);
@@ -40,7 +41,7 @@ export function PostCard({
 
   const items: MenuItem[] = [];
   if (post.isMine) items.push({ label: "Edit", onSelect: () => setEditing(true) });
-  if (post.isMine || isAdmin) items.push({ label: "Delete", onSelect: () => setConfirming(true), danger: true });
+  if (post.isMine || canModerate) items.push({ label: "Delete", onSelect: () => setConfirming(true), danger: true });
   if (!post.isMine) items.push({ label: "Report", onSelect: () => setReporting(true), danger: true });
 
   const name = displayName(post.author);
@@ -91,15 +92,7 @@ export function PostCard({
             )
           )}
 
-          {post.imageUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={post.imageUrl}
-              alt={post.imageAlt ?? ""}
-              loading="lazy"
-              className="mt-3 block h-auto max-h-[32rem] max-w-full rounded-xl border border-border"
-            />
-          )}
+          {post.imageUrl && <ImageViewer src={post.imageUrl} alt={post.imageAlt ?? ""} />}
 
           <footer className="-ml-2 mt-2 flex items-center gap-4">
             <LikeButton

@@ -138,3 +138,32 @@ test("upload and remove a profile picture", async ({ page }) => {
   await page.goto(profileHref!);
   await expect(page.locator("main section").first().locator("img")).toHaveCount(0);
 });
+
+test("tapping an image opens it full size", async ({ page }) => {
+  const alt = `viewer ${uniqueName()}`;
+  await postImage(
+    page,
+    { name: "tall.jpg", mimeType: "image/jpeg", buffer: await makeImage(page, "image/jpeg", 600, 2400) },
+    alt,
+  );
+  // Mouse/touch: tap the image itself.
+  await page.getByRole("img", { name: alt }).click();
+  await expect(page.getByRole("dialog", { name: "Image viewer" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // Keyboard: the expand button.
+  const thumb = page.getByRole("button", { name: `View image full size: ${alt}` });
+  await thumb.focus();
+  await page.keyboard.press("Enter");
+  const viewer = page.getByRole("dialog", { name: "Image viewer" });
+  await expect(viewer).toBeVisible();
+  const full = viewer.getByRole("img", { name: alt });
+  const box = (await full.boundingBox())!;
+  expect(box.height).toBeGreaterThan(520); // larger than the capped thumbnail
+  await expect(viewer.getByText(alt)).toBeVisible(); // alt text caption
+  await expect(viewer.getByRole("link", { name: "Open original" })).toHaveAttribute("href", /\/uploads\//);
+
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  await expect(thumb).toBeFocused(); // focus returns to the image
+});
